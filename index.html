@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>Painel de coletores</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #eef3fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #91a0b7;
+      --line: #233047;
+      --panel: #111c2e;
+      --green: #53d7a2;
+      --amber: #ffc66d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 10% 0%, #172842 0, transparent 38%), #0b1220;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      
+    }
+
+    .eyebrow {
+      color: #7d9bc4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(30px, 5vw, 42px);
+      letter-spacing: -.04em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 0 15px;
+      border: 1px solid #33435d;
+      border-radius: 10px;
+      background: #17243a;
+      color: #eef3fb;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d2d47;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .7;
+    }
+
+    .refresh-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .status-line {
+      min-height: 22px;
+      margin: 22px 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-line.error {
+      color: #ff9a9a;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .stat,
+    .collector {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #142137, #101a2b);
+      box-shadow: 0 10px 30px #03081230;
+    }
+
+    .stat {
+      min-height: 112px;
+      padding: 19px 21px;
+      border-radius: 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -.04em;
+    }
+
+    .stat-value.green {
+      color: var(--green);
+    }
+
+    .stat-value.red {
+      color: #ff7777;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -.02em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 9px;
+    }
+
+    input,
+    select {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid #2c3b53;
+      border-radius: 9px;
+      background: #111c2e;
+      color: #eef3fb;
+      outline: none;
+    }
+
+    input {
+      width: min(260px, 45vw);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #7099d2;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-button {
+      margin-bottom: -1px;
+      border-color: transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 9px 9px 0 0;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-button:hover {
+      background: #17243a;
+      color: #eef3fb;
+    }
+
+    .tab-button[aria-selected="true"] {
+      border-bottom-color: #7aa8e8;
+      color: #eef3fb;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #111c2e;
+    }
+
+    .history-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .history-filter {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #a9bad2;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .history-filter input,
+    .history-filter select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .history-table th {
+      color: #a9bad2;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sort-button {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    .sort-button:hover {
+      background: transparent;
+      color: #eef3fb;
+    }
+
+    .history-table td {
+      color: #e3eaf5;
+      font-size: 14px;
+    }
+
+    .history-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-activity {
+      color: var(--muted);
+    }
+
+    .collector {
+      min-height: 158px;
+      padding: 17px;
+      border-radius: 13px;
+    }
+
+    .collector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .collector-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .badge.in-use {
+      color: #ffaaaa;
+      background: #501f2b;
+    }
+
+    .badge.returned {
+      color: #89edc4;
+      background: #164632;
+    }
+
+    .badge.unknown {
+      color: #bdc8d8;
+      background: #2b374a;
+    }
+
+    .person {
+      margin-top: 19px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .movement {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 32px 16px;
+      border: 1px dashed #33435d;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100% - 28px, 620px);
+        padding-top: 32px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .history-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        width: 100%;
+      }
+
+      input {
+        flex: 1;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topline {
+        align-items: center;
+      }
+
+      .topline button {
+        padding: 0 11px;
+        font-size: 13px;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+
+      .stat {
+        min-height: 96px;
+        padding: 14px 12px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+      }
+
+      .stat-value {
+        font-size: 27px;
+      }
+
+      .grid {
+        gap: 9px;
+      }
+
+      .collector {
+        min-height: 150px;
+        padding: 13px;
+      }
+
+      .collector-title {
+        font-size: 15px;
+      }
+
+      .badge {
+        padding: 5px 7px;
+        font-size: 10px;
+      }
+
+      .controls {
+        gap: 7px;
+      }
+
+      select {
+        max-width: 130px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="topline">
+      <div>
+        <h1>Controle de Coletores</h1>
+      </div>
+      <button id="refresh" type="button"><span class="refresh-icon" aria-hidden="true">↻</span> Atualizar</button>
+    </header>
+
+    <div id="status" class="status-line" role="status" aria-live="polite">Carregando dados da planilha…</div>
+    <section class="stats" aria-label="Resumo dos coletores">
+      <article class="stat"><span class="stat-label">Total de coletores</span><strong id="total"
+          class="stat-value">—</strong></article>
+      <article class="stat"><span class="stat-label">Ocupados</span><strong id="in-use"
+          class="stat-value red">—</strong></article>
+      <article class="stat"><span class="stat-label">livres</span><strong id="available"
+          class="stat-value green">—</strong></article>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Visualizações do painel">
+      <button id="collectors-tab" class="tab-button" type="button" role="tab" aria-selected="true"
+        aria-controls="collectors-panel">Coletores</button>
+      <button id="history-tab" class="tab-button" type="button" role="tab" aria-selected="false"
+        aria-controls="history-panel" tabindex="-1">Histórico</button>
+    </div>
+
+    <section id="collectors-panel" role="tabpanel" aria-labelledby="collectors-tab">
+      <div class="section-heading">
+        <h2 id="collectors-heading">Todos os coletores</h2>
+        <div class="controls">
+          <input id="search" type="search" placeholder="Buscar coletor ou pessoa" aria-label="Buscar coletor ou pessoa">
+          <select id="filter" aria-label="Filtrar por situação">
+            <option value="all">Todos</option>
+            <option value="in-use">Em uso</option>
+            <option value="returned">livres</option>
+          </select>
+        </div>
+      </div>
+      <div id="grid" class="grid" aria-live="polite">
+        <div class="empty">Buscando os registros da planilha…</div>
+      </div>
+    </section>
+
+    <section id="history-panel" role="tabpanel" aria-labelledby="history-tab" hidden>
+      <div class="section-heading">
+        <h2>Histórico de movimentações</h2>
+        <span id="history-count" class="subtitle">0 registros</span>
+      </div>
+      <div class="history-controls">
+        <label class="history-filter" for="history-date">
+          Data
+          <input id="history-date" type="date">
+        </label>
+        <label class="history-filter" for="history-person">
+          Colaborador
+          <input id="history-person" type="search" placeholder="Buscar colaborador">
+        </label>
+        <label class="history-filter" for="history-collector">
+          Coletor
+          <select id="history-collector">
+            <option value="">Todos os coletores</option>
+          </select>
+        </label>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th id="history-date-heading" scope="col" aria-sort="descending">
+                <button id="sort-history-date" class="sort-button" type="button">Data ↓</button>
+              </th>
+              <th scope="col">
+                <button id="sort-history-time" class="sort-button" type="button">Hora ↓</button>
+              </th>
+              <th scope="col">Colaborador</th>
+              <th scope="col">Coletor</th>
+              <th scope="col">Coleta ou devolução</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="5" class="empty">Carregando o histórico…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  function initialize() {
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8uw3Mfb4YmKEokV_MNeGRBzulV5i-MSFjqa_fNESDS5ErKmrkyvZTBdtuxgUVH1viW7xR53sDv7Ba/pub?gid=240504208&single=true&output=csv";
+    const REFRESH_INTERVAL = 60_000;
+    const state = { collectors: [], history: [] };
+    const elements = {
+      status: document.querySelector("#status"),
+      total: document.querySelector("#total"),
+      inUse: document.querySelector("#in-use"),
+      available: document.querySelector("#available"),
+      grid: document.querySelector("#grid"),
+      search: document.querySelector("#search"),
+      filter: document.querySelector("#filter"),
+      refresh: document.querySelector("#refresh"),
+      collectorsTab: document.querySelector("#collectors-tab"),
+      historyTab: document.querySelector("#history-tab"),
+      collectorsPanel: document.querySelector("#collectors-panel"),
+      historyPanel: document.querySelector("#history-panel"),
+      historyBody: document.querySelector("#history-body"),
+      historyCount: document.querySelector("#history-count"),
+      historyDate: document.querySelector("#history-date"),
+      historyPerson: document.querySelector("#history-person"),
+      historyCollector: document.querySelector("#history-collector"),
+      historyDateHeading: document.querySelector("#history-date-heading"),
+      sortHistoryDate: document.querySelector("#sort-history-date"),
+      sortHistoryTime: document.querySelector("#sort-history-time")
+    };
+    let historySortDirection = "desc";
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      const input = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < input.length; i += 1) {
+        const char = input[i];
+        if (quoted) {
+          if (char === '"' && input[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else if (char === '"') {
+            quoted = false;
+          } else {
+            field += char;
+          }
+        } else if (char === '"') {
+          quoted = true;
+        } else if (char === ",") {
+          row.push(field);
+          field = "";
+        } else if (char === "\n" || char === "\r") {
+          if (char === "\r" && input[i + 1] === "\n") i += 1;
+          row.push(field);
+          if (row.some(value => value.trim() !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += char;
+        }
+      }
+
+      if (field !== "" || row.length > 0) {
+        row.push(field);
+        if (row.some(value => value.trim() !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalize(value) {
+      return value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function parseDate(value) {
+      const match = value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!match) return Number.NaN;
+      return new Date(+match[3], +match[2] - 1, +match[1], +match[4], +match[5], +(match[6] || 0)).getTime();
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Data não informada";
+      return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(date);
+    }
+
+    function formatHistoryDate(value, timestamp) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? timestamp.split(/\s+/)[0] || "—"
+        : new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+    }
+
+    function formatHistoryTime(value, timestamp) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? timestamp.split(/\s+/)[1] || "—"
+        : new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
+    }
+
+    function historyDateValue(timestampValue) {
+      const date = new Date(timestampValue);
+      if (Number.isNaN(date.getTime())) return "";
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function statusKey(value) {
+      const normalized = normalize(value);
+      if (normalized.includes("colet")) return "in-use";
+      if (normalized.includes("devolv")) return "returned";
+      return "unknown";
+    }
+
+    function activityLabel(value) {
+      const key = statusKey(value);
+      if (key === "in-use") return "Coleta";
+      if (key === "returned") return "Devolução";
+      return value || "—";
+    }
+
+    function loadRows(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) throw new Error("A planilha não contém registros.");
+      const headers = rows[0].map(normalize);
+      const timestampIndex = headers.findIndex(value => value.includes("carimbo de data/hora") || value.includes("timestamp"));
+      const personIndex = headers.findIndex(value => value.includes("colaborador") || value.includes("responsavel"));
+      const collectorIndex = headers.findIndex(value => value === "coletor" || value.startsWith("coletor "));
+      const statusIndex = headers.findIndex(value => value.includes("coleta") || value.includes("devolv"));
+
+      if ([timestampIndex, personIndex, collectorIndex, statusIndex].some(index => index < 0)) {
+        throw new Error("Não foi possível identificar as colunas de data, colaborador, coletor e situação.");
+      }
+
+      const history = rows.slice(1).map((cells, sourceIndex) => {
+        const id = (cells[collectorIndex] || "").trim();
+        const timestamp = (cells[timestampIndex] || "").trim();
+        const timestampValue = parseDate(timestamp);
+        return {
+          id,
+          person: (cells[personIndex] || "").trim(),
+          activity: (cells[statusIndex] || "").trim(),
+          timestamp,
+          timestampValue,
+          key: statusKey(cells[statusIndex] || ""),
+          sourceIndex
+        };
+      });
+
+      const latestByCollector = new Map();
+      for (const entry of history) {
+        if (!entry.id) continue;
+        const { id, timestampValue } = entry;
+        const previous = latestByCollector.get(id);
+        if (!previous || (Number.isFinite(timestampValue) && (!Number.isFinite(previous.timestampValue) || timestampValue >= previous.timestampValue))) {
+          latestByCollector.set(id, entry);
+        }
+      }
+
+      const ids = [...latestByCollector.keys()];
+      const numericIds = ids.map(Number);
+      const canFillRange = ids.length > 0 && numericIds.every(Number.isInteger) && Math.min(...numericIds) >= 1;
+      const allIds = canFillRange
+        ? Array.from({ length: Math.max(...numericIds) }, (_, index) => String(index + 1))
+        : ids;
+      const collectors = allIds.map(id => latestByCollector.get(id) || {
+        id, person: "", activity: "", timestamp: "", timestampValue: Number.NaN, key: "unknown"
+      }).sort((a, b) => {
+        const aNumber = Number(a.id);
+        const bNumber = Number(b.id);
+        return Number.isFinite(aNumber) && Number.isFinite(bNumber)
+          ? aNumber - bNumber
+          : a.id.localeCompare(b.id, "pt-BR", { numeric: true });
+      });
+      return { collectors, history };
+    }
+
+    function render() {
+      renderHistory();
+      const inUse = state.collectors.filter(item => item.key === "in-use").length;
+      const available = state.collectors.filter(item => item.key === "returned").length;
+      elements.total.textContent = state.collectors.length;
+      elements.inUse.textContent = inUse;
+      elements.available.textContent = available;
+
+      const query = normalize(elements.search.value);
+      const filter = elements.filter.value;
+      const shown = state.collectors.filter(item => {
+        const matchesQuery = !query || normalize(`${item.id} ${item.person} ${item.activity}`).includes(query);
+        return matchesQuery && (filter === "all" || item.key === filter);
+      });
+
+      if (!shown.length) {
+        elements.grid.innerHTML = '<div class="empty">Nenhum coletor corresponde à busca ou ao filtro.</div>';
+        return;
+      }
+
+      elements.grid.innerHTML = shown.map(item => {
+        const label = item.key === "in-use" ? "Em uso" : item.key === "returned" ? "Livre" : "Sem registro";
+        const person = item.key === "in-use"
+          ? `Com ${escapeHtml(item.person || "responsável não informado")}`
+          : item.key === "returned"
+            ? `Último responsável: ${escapeHtml(item.person || "não informado")}`
+            : "Nenhuma movimentação registrada";
+        const movement = item.timestamp
+          ? escapeHtml(formatDate(item.timestampValue))
+          : "Aguardando registro na planilha";
+        return `<article class="collector">
+          <div class="collector-head">
+            <div class="collector-title">Coletor ${escapeHtml(item.id)}</div>
+            <span class="badge ${item.key}">${label}</span>
+          </div>
+          <div class="person">${person}</div>
+          <div class="movement">${movement}</div>
+        </article>`;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const date = elements.historyDate.value;
+      const person = normalize(elements.historyPerson.value);
+      const collector = elements.historyCollector.value;
+      const filtered = state.history.filter(item =>
+        (!date || historyDateValue(item.timestampValue) === date) &&
+        (!person || normalize(item.person).includes(person)) &&
+        (!collector || item.id === collector)
+      );
+      filtered.sort((a, b) => {
+        const aHasDate = Number.isFinite(a.timestampValue);
+        const bHasDate = Number.isFinite(b.timestampValue);
+        if (aHasDate !== bHasDate) return aHasDate ? -1 : 1;
+        const difference = aHasDate && bHasDate
+          ? a.timestampValue - b.timestampValue
+          : a.sourceIndex - b.sourceIndex;
+        return historySortDirection === "asc" ? difference : -difference;
+      });
+      const sortIndicator = historySortDirection === "asc" ? "↓" :"↑";
+      elements.sortHistoryDate.textContent = `Data ${sortIndicator}`;
+      elements.sortHistoryTime.textContent = `Hora ${sortIndicator}`;
+      elements.historyDateHeading.setAttribute("aria-sort", historySortDirection === "asc" ? "ascending" : "descending");
+      elements.historyCount.textContent = filtered.length === state.history.length
+        ? `${state.history.length} ${state.history.length === 1 ? "registro" : "registros"}`
+        : `${filtered.length} de ${state.history.length} registros`;
+
+      if (!filtered.length) {
+        const message = state.history.length
+          ? "Nenhum registro corresponde aos filtros."
+          : "Nenhum registro encontrado.";
+        elements.historyBody.innerHTML = `<tr><td colspan="5" class="empty">${message}</td></tr>`;
+        return;
+      }
+
+      elements.historyBody.innerHTML = filtered.map(item => `<tr>
+        <td>${escapeHtml(formatHistoryDate(item.timestampValue, item.timestamp))}</td>
+        <td>${escapeHtml(formatHistoryTime(item.timestampValue, item.timestamp))}</td>
+        <td>${escapeHtml(item.person || "—")}</td>
+        <td>${escapeHtml(item.id || "—")}</td>
+        <td class="history-activity">${escapeHtml(activityLabel(item.activity))}</td>
+      </tr>`).join("");
+    }
+
+    function updateHistoryCollectors() {
+      const selectedCollector = elements.historyCollector.value;
+      const collectors = [...new Set(state.history.map(item => item.id).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+      elements.historyCollector.innerHTML = '<option value="">Todos os coletores</option>' +
+        collectors.map(id => `<option value="${escapeHtml(id)}">Coletor ${escapeHtml(id)}</option>`).join("");
+      if (collectors.includes(selectedCollector)) {
+        elements.historyCollector.value = selectedCollector;
+      }
+    }
+
+    function selectTab(selectedTab) {
+      const showHistory = selectedTab === "history";
+      elements.collectorsTab.setAttribute("aria-selected", String(!showHistory));
+      elements.collectorsTab.tabIndex = showHistory ? -1 : 0;
+      elements.historyTab.setAttribute("aria-selected", String(showHistory));
+      elements.historyTab.tabIndex = showHistory ? 0 : -1;
+      elements.collectorsPanel.hidden = showHistory;
+      elements.historyPanel.hidden = !showHistory;
+    }
+
+    async function refresh() {
+      elements.refresh.disabled = true;
+      elements.status.classList.remove("error");
+      elements.status.textContent = "Atualizando dados da planilha…";
+      try {
+        const response = await fetch(CSV_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error(`A planilha respondeu com HTTP ${response.status}.`);
+        const data = loadRows(await response.text());
+        state.collectors = data.collectors;
+        state.history = data.history;
+        updateHistoryCollectors();
+        render();
+        elements.status.textContent = `Dados atualizados às ${new Intl.DateTimeFormat("pt-BR", { timeStyle: "short" }).format(new Date())}.`;
+      } catch (error) {
+        elements.status.classList.add("error");
+        elements.status.textContent = `Não foi possível carregar a planilha: ${error.message}`;
+        if (!state.collectors.length) {
+          elements.grid.innerHTML = '<div class="empty">Confira sua conexão e tente atualizar novamente.</div>';
+        }
+      } finally {
+        elements.refresh.disabled = false;
+      }
+    }
+
+    elements.historyDate.value = historyDateValue(Date.now());
+    elements.refresh.addEventListener("click", refresh);
+    elements.search.addEventListener("input", render);
+    elements.filter.addEventListener("change", render);
+    elements.historyDate.addEventListener("change", render);
+    elements.historyPerson.addEventListener("input", render);
+    elements.historyCollector.addEventListener("change", render);
+    elements.sortHistoryDate.addEventListener("click", () => {
+      historySortDirection = historySortDirection === "desc" ? "asc" : "desc";
+      renderHistory();
+    });
+    elements.sortHistoryTime.addEventListener("click", () => {
+      historySortDirection = historySortDirection === "desc" ? "asc" : "desc";
+      renderHistory();
+    });
+    elements.collectorsTab.addEventListener("click", () => selectTab("collectors"));
+    elements.historyTab.addEventListener("click", () => selectTab("history"));
+    refresh();
+    window.setInterval(refresh, REFRESH_INTERVAL);
+  }
+
+  window.addEventListener("DOMContentLoaded", initialize);
+  </script>
+</body>
+
+</html>
