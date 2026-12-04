@@ -4,21 +4,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a2b">
+  <meta name="theme-color" content="#0d3443">
   <title>Painel de coletores</title>
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1220;
-      color: #eef3fb;
+      background: #f4f7f8;
+      color: #123543;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      --muted: #91a0b7;
-      --line: #233047;
-      --panel: #111c2e;
-      --green: #53d7a2;
-      --amber: #ffc66d;
+      --brand: #0d3443;
+      --accent: #f58220;
+      --red: #e2190b;
+      --muted: #637984;
+      --line: #d9e3e7;
+      --panel: #ffffff;
+      --green: #0acc7b;
     }
 
     * {
@@ -29,7 +31,7 @@
       margin: 0;
       min-width: 320px;
       min-height: 100vh;
-      background: radial-gradient(ellipse at 10% 0%, #172842 0, transparent 38%), #0b1220;
+      background: radial-gradient(ellipse at 90% 0%, #fff0e3 0, transparent 34%), #f4f7f8;
     }
 
     main {
@@ -47,7 +49,7 @@
     }
 
     .eyebrow {
-      color: #7d9bc4;
+      color: #557783;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: .14em;
@@ -79,16 +81,16 @@
       gap: 9px;
       min-height: 42px;
       padding: 0 15px;
-      border: 1px solid #33435d;
+      border: none;
       border-radius: 10px;
-      background: #17243a;
-      color: #eef3fb;
+      background: var(--accent);
+      color: #ffffff;
       font-weight: 650;
       cursor: pointer;
     }
 
     button:hover {
-      background: #1d2d47;
+      background: var(--brand);
     }
 
     button:disabled {
@@ -109,7 +111,7 @@
     }
 
     .status-line.error {
-      color: #ff9a9a;
+      color: var(--red);
     }
 
     .stats {
@@ -122,8 +124,8 @@
     .stat,
     .collector {
       border: 1px solid var(--line);
-      background: linear-gradient(145deg, #142137, #101a2b);
-      box-shadow: 0 10px 30px #03081230;
+      background: var(--panel);
+      box-shadow: 0 8px 24px #1235430d;
     }
 
     .stat {
@@ -150,7 +152,7 @@
     }
 
     .stat-value.red {
-      color: #ff7777;
+      color: var(--red);
     }
 
     .section-heading {
@@ -176,10 +178,10 @@
     select {
       height: 40px;
       padding: 0 12px;
-      border: 1px solid #2c3b53;
+      border: 1px solid #cbd9de;
       border-radius: 9px;
-      background: #111c2e;
-      color: #eef3fb;
+      background: #ffffff;
+      color: #123543;
       outline: none;
     }
 
@@ -189,7 +191,8 @@
 
     input:focus,
     select:focus {
-      border-color: #7099d2;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #f5822026;
     }
 
     .grid {
@@ -215,20 +218,22 @@
     }
 
     .tab-button:hover {
-      background: #17243a;
-      color: #eef3fb;
+      border-color: transparent;
+      border-bottom-color: #f5822066;
+      background: #fff5ec;
+      color: var(--brand);
     }
 
     .tab-button[aria-selected="true"] {
-      border-bottom-color: #7aa8e8;
-      color: #eef3fb;
+      border-bottom-color: var(--accent);
+      color: var(--brand);
     }
 
     .history-table-wrap {
       overflow-x: auto;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: #111c2e;
+      background: #ffffff;
     }
 
     .history-controls {
@@ -242,7 +247,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      color: #a9bad2;
+      color: #526b76;
       font-size: 12px;
       font-weight: 650;
     }
@@ -267,7 +272,7 @@
     }
 
     .history-table th {
-      color: #a9bad2;
+      color: #526b76;
       font-size: 12px;
       font-weight: 700;
     }
@@ -284,11 +289,11 @@
 
     .sort-button:hover {
       background: transparent;
-      color: #eef3fb;
+      color: var(--brand);
     }
 
     .history-table td {
-      color: #e3eaf5;
+      color: #294653;
       font-size: 14px;
     }
 
@@ -327,18 +332,18 @@
     }
 
     .badge.in-use {
-      color: #ffaaaa;
-      background: #501f2b;
+      color: var(--red);
+      background: #fdebe8;
     }
 
     .badge.returned {
-      color: #89edc4;
-      background: #164632;
+      color: var(--green);
+      background: #e4f4eb;
     }
 
     .badge.unknown {
-      color: #bdc8d8;
-      background: #2b374a;
+      color: #52636b;
+      background: #edf1f3;
     }
 
     .person {
@@ -356,7 +361,7 @@
     .empty {
       grid-column: 1 / -1;
       padding: 32px 16px;
-      border: 1px dashed #33435d;
+      border: 1px dashed #bdcbd1;
       border-radius: 13px;
       color: var(--muted);
       text-align: center;
@@ -463,7 +468,7 @@
           class="stat-value">—</strong></article>
       <article class="stat"><span class="stat-label">Ocupados</span><strong id="in-use"
           class="stat-value red">—</strong></article>
-      <article class="stat"><span class="stat-label">livres</span><strong id="available"
+      <article class="stat"><span class="stat-label">Disponíveis</span><strong id="available"
           class="stat-value green">—</strong></article>
     </section>
 
@@ -476,13 +481,14 @@
 
     <section id="collectors-panel" role="tabpanel" aria-labelledby="collectors-tab">
       <div class="section-heading">
-        <h2 id="collectors-heading">Todos os coletores</h2>
+        <h2 id="collectors-heading">Coletores</h2>
         <div class="controls">
-          <input id="search" type="search" placeholder="Buscar coletor ou pessoa" aria-label="Buscar coletor ou pessoa">
+          <input id="search" type="search" placeholder="Buscar coletor ou colaborador" aria-label="Buscar coletor ou colaborador">
+          <input id="collectors-date" type="date" aria-label="Data para consultar a situação dos coletores">
           <select id="filter" aria-label="Filtrar por situação">
             <option value="all">Todos</option>
             <option value="in-use">Em uso</option>
-            <option value="returned">livres</option>
+            <option value="returned">Disponíveis</option>
           </select>
         </div>
       </div>
@@ -548,6 +554,7 @@
       available: document.querySelector("#available"),
       grid: document.querySelector("#grid"),
       search: document.querySelector("#search"),
+      collectorsDate: document.querySelector("#collectors-date"),
       filter: document.querySelector("#filter"),
       refresh: document.querySelector("#refresh"),
       collectorsTab: document.querySelector("#collectors-tab"),
@@ -664,6 +671,28 @@
       return value || "—";
     }
 
+    function collectorsAtDate(date) {
+      if (!date) return state.collectors;
+
+      const latestByCollector = new Map();
+      for (const item of state.history) {
+        if (!item.id || !Number.isFinite(item.timestampValue) || historyDateValue(item.timestampValue) > date) continue;
+        const previous = latestByCollector.get(item.id);
+        if (!previous || item.timestampValue >= previous.timestampValue) {
+          latestByCollector.set(item.id, item);
+        }
+      }
+
+      return state.collectors.map(item => latestByCollector.get(item.id) || {
+        id: item.id,
+        person: "",
+        activity: "",
+        timestamp: "",
+        timestampValue: Number.NaN,
+        key: "unknown"
+      });
+    }
+
     function loadRows(text) {
       const rows = parseCsv(text);
       if (rows.length < 2) throw new Error("A planilha não contém registros.");
@@ -722,15 +751,17 @@
 
     function render() {
       renderHistory();
-      const inUse = state.collectors.filter(item => item.key === "in-use").length;
-      const available = state.collectors.filter(item => item.key === "returned").length;
-      elements.total.textContent = state.collectors.length;
+      const query = normalize(elements.search.value);
+      const filter = elements.filter.value;
+      const date = elements.collectorsDate.value;
+      const filteredCollectors = collectorsAtDate(date);
+      const inUse = filteredCollectors.filter(item => item.key === "in-use").length;
+      const available = filteredCollectors.filter(item => item.key === "returned").length;
+      elements.total.textContent = filteredCollectors.length;
       elements.inUse.textContent = inUse;
       elements.available.textContent = available;
 
-      const query = normalize(elements.search.value);
-      const filter = elements.filter.value;
-      const shown = state.collectors.filter(item => {
+      const shown = filteredCollectors.filter(item => {
         const matchesQuery = !query || normalize(`${item.id} ${item.person} ${item.activity}`).includes(query);
         return matchesQuery && (filter === "all" || item.key === filter);
       });
@@ -741,7 +772,7 @@
       }
 
       elements.grid.innerHTML = shown.map(item => {
-        const label = item.key === "in-use" ? "Em uso" : item.key === "returned" ? "Livre" : "Sem registro";
+        const label = item.key === "in-use" ? "Em uso" : item.key === "returned" ? "Disponível" : "Sem registro";
         const person = item.key === "in-use"
           ? `Com ${escapeHtml(item.person || "responsável não informado")}`
           : item.key === "returned"
@@ -849,9 +880,11 @@
       }
     }
 
+    elements.collectorsDate.value = historyDateValue(Date.now());
     elements.historyDate.value = historyDateValue(Date.now());
     elements.refresh.addEventListener("click", refresh);
     elements.search.addEventListener("input", render);
+    elements.collectorsDate.addEventListener("change", render);
     elements.filter.addEventListener("change", render);
     elements.historyDate.addEventListener("change", render);
     elements.historyPerson.addEventListener("input", render);
